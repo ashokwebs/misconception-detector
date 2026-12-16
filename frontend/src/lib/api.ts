@@ -7,6 +7,7 @@ export async function analyzeAnswer(payload: {
   topic: string;
   question: string;
   answer: string;
+  followUpOf?: string;
 }): Promise<Submission> {
   const res = await fetch(`${BASE}/analyze`, {
     method: 'POST',

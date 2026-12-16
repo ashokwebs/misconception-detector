@@ -16,7 +16,7 @@ export function ThinkingSpinner() {
           ))}
         </div>
       </div>
-      <p className="text-xs text-ink-light/50 max-w-xs">
+      <p className="text-xs text-ink-light/80 max-w-xs">
         Looking for the specific mental model behind your answer
       </p>
     </div>

@@ -11,7 +11,8 @@ const AnalyzeSchema = z.object({
   sessionId: z.string().min(1),
   topic: z.string().min(1),
   question: z.string().min(10),
-  answer: z.string().min(5, 'Answer must be at least 5 characters'),
+  answer: z.string().min(5, 'Answer must be at least 5 characters').max(3000, 'Answer must be under 3,000 characters'),
+  followUpOf: z.string().optional(),
 });
 
 router.post('/', async (req: Request, res: Response, next: NextFunction) => {
@@ -22,7 +23,7 @@ router.post('/', async (req: Request, res: Response, next: NextFunction) => {
       return;
     }
 
-    const { sessionId, topic, question, answer } = parsed.data;
+    const { sessionId, topic, question, answer, followUpOf } = parsed.data;
 
     const diagnosis = await analyzeAnswer(question, answer);
 
@@ -33,6 +34,7 @@ router.post('/', async (req: Request, res: Response, next: NextFunction) => {
       question,
       answer,
       diagnosis,
+      followUpOf,
       timestamp: new Date().toISOString(),
     };
 

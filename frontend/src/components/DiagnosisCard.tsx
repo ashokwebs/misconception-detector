@@ -30,7 +30,7 @@ export function DiagnosisCard({ submission }: Props) {
         {/* Header */}
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
-            <p className="text-xs font-medium text-ink-light/60 uppercase tracking-widest mb-1">
+            <p className="text-xs font-medium text-ink-light/80 uppercase tracking-widest mb-1">
               {diagnosis.correct ? 'Diagnosis' : 'Misconception identified'}
             </p>
             <h3 className="font-display text-xl font-semibold text-ink leading-tight">
@@ -42,7 +42,7 @@ export function DiagnosisCard({ submission }: Props) {
 
         {/* Explanation */}
         <div className="space-y-1">
-          <p className="text-xs font-medium text-ink-light/60 uppercase tracking-widest">
+          <p className="text-xs font-medium text-ink-light/80 uppercase tracking-widest">
             What's happening in your thinking
           </p>
           <p className="text-sm text-ink-light leading-relaxed">
@@ -55,7 +55,7 @@ export function DiagnosisCard({ submission }: Props) {
           'rounded-xl p-4 space-y-1',
           diagnosis.correct ? 'bg-moss-50 border border-moss/20' : 'bg-amber-50 border border-amber-200'
         )}>
-          <p className="text-xs font-medium uppercase tracking-widest text-ink-light/60">
+          <p className="text-xs font-medium uppercase tracking-widest text-ink-light/80">
             {diagnosis.correct ? 'Why you\'re right' : 'The correct understanding'}
           </p>
           <p className="text-sm text-ink leading-relaxed font-medium">

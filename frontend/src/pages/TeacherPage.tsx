@@ -18,13 +18,13 @@ function StatCard({
 }) {
   return (
     <div className="card p-5">
-      <p className="text-xs font-medium text-ink-light/60 uppercase tracking-widest mb-1">
+      <p className="text-xs font-medium text-ink-light/80 uppercase tracking-widest mb-1">
         {label}
       </p>
       <p className={`font-display text-3xl font-semibold ${accent ?? 'text-ink'}`}>
         {value}
       </p>
-      <p className="text-xs text-ink-light/60 mt-1">{sub}</p>
+      <p className="text-xs text-ink-light/80 mt-1">{sub}</p>
     </div>
   );
 }
@@ -45,6 +45,11 @@ function MisconceptionBar({ entry, max }: { entry: MisconceptionEntry; max: numb
           <p className="text-sm font-medium text-ink truncate">{entry.name}</p>
           <SeverityBadge severity={entry.severity} />
         </div>
+        <p className="text-xs text-ink-light">
+          {entry.checked > 0
+            ? `${entry.shifted} of ${entry.checked} got past it on a new question`
+            : 'Nobody has tried the check question yet'}
+        </p>
         <div className="h-1.5 bg-paper-deep rounded-full overflow-hidden">
           <div
             className={`h-full rounded-full transition-all duration-700 ${barColor}`}
@@ -54,7 +59,7 @@ function MisconceptionBar({ entry, max }: { entry: MisconceptionEntry; max: numb
       </div>
       <div className="text-right shrink-0">
         <p className="text-sm font-semibold text-ink font-mono">{entry.count}</p>
-        <p className="text-[10px] text-ink-light/50">{entry.percentage}%</p>
+        <p className="text-[10px] text-ink-light/80">{entry.percentage}%</p>
       </div>
     </div>
   );
@@ -72,7 +77,7 @@ export function TeacherPage() {
   if (isLoading) {
     return (
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 flex items-center justify-center">
-        <p className="text-sm text-ink-light/50">Loading session data…</p>
+        <p className="text-sm text-ink-light/80">Loading session data…</p>
       </div>
     );
   }
@@ -110,7 +115,7 @@ export function TeacherPage() {
             Once students in this session submit answers, their misconception
             diagnoses will appear here as a class-wide map.
           </p>
-          <p className="text-xs text-ink-light/50 font-mono">
+          <p className="text-xs text-ink-light/80 font-mono">
             Share session ID: {sessionId}
           </p>
         </div>
@@ -144,7 +149,7 @@ export function TeacherPage() {
                 <h2 className="font-display font-semibold text-ink">
                   Misconception frequency map
                 </h2>
-                <p className="text-xs text-ink-light/60 mt-0.5">
+                <p className="text-xs text-ink-light/80 mt-0.5">
                   Ranked by how many students share each wrong mental model
                 </p>
               </div>
@@ -166,7 +171,7 @@ export function TeacherPage() {
               <h2 className="font-display font-semibold text-ink">
                 Recent answers
               </h2>
-              <p className="text-xs text-ink-light/60 mt-0.5">
+              <p className="text-xs text-ink-light/80 mt-0.5">
                 Latest student submissions with their diagnoses
               </p>
             </div>
@@ -175,8 +180,10 @@ export function TeacherPage() {
                 <div key={sub.id} className="px-6 py-4 space-y-2">
                   <div className="flex items-start justify-between gap-3 flex-wrap">
                     <div className="space-y-0.5">
-                      <p className="text-[10px] font-medium text-ink-light/50 uppercase tracking-widest">
+                      <p className="text-[10px] font-medium text-ink-light/80 uppercase tracking-widest">
                         {sub.topic}
+                        {sub.sample && ' (sample)'}
+                        {sub.followUpOf && ' (check question)'}
                       </p>
                       <p className="text-xs font-medium text-ink-light">
                         {truncate(sub.question, 80)}
@@ -187,7 +194,7 @@ export function TeacherPage() {
                         severity={sub.diagnosis.severity}
                         correct={sub.diagnosis.correct}
                       />
-                      <span className="text-[10px] text-ink-light/40 font-mono">
+                      <span className="text-[10px] text-ink-light/80 font-mono">
                         {timeAgo(sub.timestamp)}
                       </span>
                     </div>

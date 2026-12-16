@@ -7,6 +7,7 @@ import { Submission } from '@/types';
 import { TopicSelector } from '@/components/TopicSelector';
 import { DiagnosisCard } from '@/components/DiagnosisCard';
 import { ThinkingSpinner } from '@/components/ThinkingSpinner';
+import { CheckQuestion } from '@/components/CheckQuestion';
 import { cn } from '@/lib/utils';
 
 export function StudentPage() {
@@ -64,7 +65,7 @@ export function StudentPage() {
 
       {/* Question card */}
       <div className="card p-5 space-y-3">
-        <div className="flex items-center gap-2 text-xs font-medium text-ink-light/60 uppercase tracking-widest">
+        <div className="flex items-center gap-2 text-xs font-medium text-ink-light/80 uppercase tracking-widest">
           <span>{topic.icon}</span>
           {topic.label}
           <span className="text-paper-deep">·</span>
@@ -76,7 +77,7 @@ export function StudentPage() {
           {question.text}
         </p>
         {question.hint && (
-          <p className="text-xs text-ink-light/60 italic">
+          <p className="text-xs text-ink-light/80 italic">
             Hint: {question.hint}
           </p>
         )}
@@ -111,7 +112,7 @@ export function StudentPage() {
             disabled={mutation.isPending}
           />
           <div className="flex items-center justify-between">
-            <p className={cn('text-xs', answer.length < 10 ? 'text-ink-light/40' : 'text-ink-light/60')}>
+            <p className={cn('text-xs', answer.length < 10 ? 'text-ink-light/80' : 'text-ink-light/80')}>
               {answer.length < 10
                 ? `${10 - answer.length} more characters needed`
                 : `${answer.length} characters — good`}
@@ -141,6 +142,7 @@ export function StudentPage() {
       {result && !mutation.isPending && (
         <div className="space-y-4">
           <DiagnosisCard submission={result} />
+          {result.diagnosis.check_question && <CheckQuestion key={result.id} first={result} />}
           <div className="flex items-center gap-3">
             <button className="btn-primary" onClick={handleReset}>
               Try next question →

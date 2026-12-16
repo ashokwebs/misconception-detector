@@ -33,7 +33,7 @@ export function Nav() {
         </div>
 
         {/* Session ID */}
-        <div className="hidden sm:flex items-center gap-1.5 text-xs text-ink-light/60 font-mono">
+        <div className="hidden sm:flex items-center gap-1.5 text-xs text-ink-light/80 font-mono">
           <span className="w-1.5 h-1.5 rounded-full bg-moss animate-pulse" />
           Session {sessionId}
         </div>

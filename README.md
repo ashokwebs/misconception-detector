@@ -8,7 +8,7 @@
 
 ## Overview
 
-Every wrong answer traces back to a specific cognitive error. This tool names it. Instead of "Wrong — the answer is X," students receive a named misconception, an explanation anchored to their own words, and the correct understanding in plain language. Teachers get a live class-wide map of which mental models need correcting.
+Many wrong answers come from an idea that makes sense to the student but is not true. This tool names that idea. Instead of "Wrong — the answer is X," students receive a named misconception, an explanation anchored to their own words, and the correct understanding in plain language. Teachers get a live class-wide map of which mental models need correcting.
 
 ---
 
@@ -28,7 +28,7 @@ misconception-detector/
 │   ├── src/
 │   │   ├── routes/        # API route handlers
 │   │   ├── middleware/     # Auth, logging, error handling
-│   │   └── lib/           # Anthropic client, data store
+│   │   └── lib/           # AI client, data store
 │   └── ...
 └── package.json       # Root monorepo scripts
 ```
@@ -39,7 +39,7 @@ misconception-detector/
 
 ### Prerequisites
 - Node.js 18+
-- An [Anthropic API key](https://console.anthropic.com)
+- A [Groq API key](https://console.groq.com)
 
 ### Installation
 
@@ -54,7 +54,7 @@ npm run install:all
 
 **Backend** — create `backend/.env`:
 ```env
-ANTHROPIC_API_KEY=sk-ant-...
+GROQ_API_KEY=...
 PORT=3001
 NODE_ENV=development
 ```
@@ -83,10 +83,26 @@ npm start        # Starts backend (serves API on port 3001)
 ## How It Works
 
 1. **Student** picks a topic, reads a question, explains their reasoning
-2. **Backend** forwards the answer to Claude with a carefully engineered system prompt
-3. **Claude** returns a structured JSON diagnosis: misconception name, severity, explanation, correction
+2. **Backend** sends the answer to a Llama model on Groq, which must reply in a fixed JSON format
+3. **Backend** checks every field of the reply and rejects it if anything is missing or malformed
 4. **Student** sees the named misconception and where their thinking diverged
-5. **Teacher view** aggregates all submissions into a class-wide misconception frequency map
+5. **Check question**: the student gets a new situation that only comes out right if the misconception is gone
+6. **Teacher view** shows how common each misconception is, and how many students got past it
+
+Without an API key the app says so. It never shows a made-up diagnosis.
+
+## Limits
+
+- This is a prototype. Accounts and answers are kept in memory, passwords are not hashed, and the teacher login is a public test account. Do not enter real student data.
+- The AI can misread an answer or name the wrong misconception. Treat it as a prompt for discussion, not a grade.
+- It has not been tested with a real class, so there is no evidence yet that it improves learning.
+- The three answers marked "sample" in the teacher view are examples, not real students.
+
+## Tests
+
+```bash
+npm test --prefix backend
+```
 
 ---
 
@@ -105,7 +121,7 @@ npm start        # Starts backend (serves API on port 3001)
 |-------|------|
 | Frontend | React 18, TypeScript, Vite, Tailwind CSS |
 | Backend | Node.js, Express, TypeScript |
-| AI | Anthropic Claude API |
+| AI | Groq API (Llama 3.1 8B by default) |
 | State | React Query + Zustand |
 
 ---

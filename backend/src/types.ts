@@ -7,6 +7,8 @@ export interface DiagnosisResult {
   explanation: string;
   correct_understanding: string;
   confidence: number;
+  /** A new situation that only comes out right if the misconception is gone. */
+  check_question?: string;
 }
 
 export interface User {
@@ -24,6 +26,10 @@ export interface Submission {
   answer: string;
   diagnosis: DiagnosisResult;
   timestamp: string;
+  /** Set when this answers the check question of an earlier submission. */
+  followUpOf?: string;
+  /** Example data shipped with the app, not a real student. */
+  sample?: boolean;
 }
 
 export interface AnalyzeRequest {
@@ -46,4 +52,7 @@ export interface MisconceptionEntry {
   count: number;
   severity: Severity;
   percentage: number;
+  /** Students who took the check question, and how many got past the misconception. */
+  checked: number;
+  shifted: number;
 }

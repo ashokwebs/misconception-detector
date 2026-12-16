@@ -1,3 +1,4 @@
+import { DiagnosisUnavailable } from '../lib/groq';
 import { Request, Response, NextFunction } from 'express';
 
 export function errorHandler(
@@ -7,6 +8,11 @@ export function errorHandler(
   _next: NextFunction
 ): void {
   console.error('[Error]', err.message);
+
+  if (err instanceof DiagnosisUnavailable) {
+    res.status(503).json({ error: err.message });
+    return;
+  }
 
   if (err.name === 'SyntaxError') {
     res.status(400).json({ error: 'Invalid JSON in request body' });

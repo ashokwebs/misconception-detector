@@ -44,7 +44,7 @@ const dummySubmissions: Submission[] = [
     timestamp: new Date().toISOString()
   }
 ];
-submissions.set('dummy', dummySubmissions);
+submissions.set('dummy', dummySubmissions.map((d) => ({ ...d, sample: true })));
 // -----------------
 
 export const store = {
@@ -90,7 +90,9 @@ export const store = {
 
   getSessionStats(sessionId: string): SessionStats {
     // For MVP, aggregate ALL submissions for the teacher view instead of by sessionId
-    const subs = this.getAllSubmissions();
+    const all = this.getAllSubmissions();
+    const subs = all.filter((s) => !s.followUpOf);
+    const byId = new Map(all.map((s) => [s.id, s]));
 
     const total = subs.length;
     const coreMisconceptions = subs.filter(
@@ -99,10 +101,14 @@ export const store = {
     const mostlyCorrect = subs.filter((s) => s.diagnosis.correct).length;
 
     // Build misconception frequency map
+    // "Impetus theory" and "Impetus Theory" are the same idea
+    const keyOf = (name: string) => name.trim().toLowerCase();
+    const labels: Map<string, string> = new Map();
     const nameCount: Map<string, { count: number; severity: string }> = new Map();
     for (const sub of subs) {
       if (!sub.diagnosis.correct) {
-        const key = sub.diagnosis.misconception_name;
+        const key = keyOf(sub.diagnosis.misconception_name);
+        if (!labels.has(key)) labels.set(key, sub.diagnosis.misconception_name);
         const existing = nameCount.get(key);
         if (existing) {
           existing.count++;
@@ -112,12 +118,28 @@ export const store = {
       }
     }
 
+    // Latest check answer per original submission (all is newest first)
+    const checks: Map<string, { checked: number; shifted: number }> = new Map();
+    const seen = new Set<string>();
+    for (const follow of all) {
+      const first = follow.followUpOf ? byId.get(follow.followUpOf) : undefined;
+      if (!first || seen.has(first.id)) continue;
+      seen.add(first.id);
+      const name = keyOf(first.diagnosis.misconception_name);
+      const c = checks.get(name) ?? { checked: 0, shifted: 0 };
+      c.checked++;
+      if (follow.diagnosis.correct) c.shifted++;
+      checks.set(name, c);
+    }
+
     const misconceptionMap: MisconceptionEntry[] = Array.from(nameCount.entries())
       .map(([name, { count, severity }]) => ({
-        name,
+        name: labels.get(name) ?? name,
         count,
         severity: severity as MisconceptionEntry['severity'],
         percentage: total > 0 ? Math.round((count / total) * 100) : 0,
+        checked: checks.get(name)?.checked ?? 0,
+        shifted: checks.get(name)?.shifted ?? 0,
       }))
       .sort((a, b) => b.count - a.count);
 
@@ -126,7 +148,7 @@ export const store = {
       coreMisconceptions,
       mostlyCorrect,
       misconceptionMap,
-      recentSubmissions: subs.slice(0, 20),
+      recentSubmissions: all.slice(0, 20),
     };
   },
 };
