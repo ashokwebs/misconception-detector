@@ -45,7 +45,7 @@ misconception-detector/
 
 ```bash
 # Clone and install all dependencies
-git clone <repo>
+git clone https://github.com/ashokwebs/misconception-detector.git
 cd misconception-detector
 npm run install:all
 ```
